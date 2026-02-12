@@ -2,21 +2,22 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { Link } from 'expo-router';
 import React from 'react';
-import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Colors } from '../constants/Colors';
 import { Coffee } from '../context/CartContext';
-
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48) / 2; // Slightly wider cards, tighter margins
 
 interface CoffeeCardProps {
     item: Coffee;
 }
 
 const CoffeeCard = ({ item }: CoffeeCardProps) => {
+    const { width } = useWindowDimensions();
+    const cardWidth = (width - 48) / 2;
+
+
     return (
         <Link href={`/product/${item.id}`} asChild>
-            <TouchableOpacity activeOpacity={0.7} style={styles.cardContainer}>
+            <TouchableOpacity activeOpacity={0.7} style={[styles.cardContainer, { width: cardWidth }]}>
                 <View style={styles.imageContainer}>
                     <Image source={item.image} style={styles.image} resizeMode="cover" />
 
@@ -41,7 +42,7 @@ const CoffeeCard = ({ item }: CoffeeCardProps) => {
                             <Text style={styles.price}>{item.price}</Text>
                         </View>
 
-                        <TouchableOpacity style={styles.addButton}>
+                        <TouchableOpacity style={styles.addButton} onPress={() => console.log('Add to cart:', item.name)}>
                             <Ionicons name="add" size={20} color={Colors.white} />
                         </TouchableOpacity>
                     </View>
@@ -53,7 +54,6 @@ const CoffeeCard = ({ item }: CoffeeCardProps) => {
 
 const styles = StyleSheet.create({
     cardContainer: {
-        width: CARD_WIDTH,
         backgroundColor: Colors.white,
         borderRadius: 24,
         padding: 8,

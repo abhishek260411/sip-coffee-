@@ -4,9 +4,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import CustomModal from '../../components/CustomModal';
 import { coffeeData } from '../../constants/coffeeData';
 import { useCart } from '../../context/CartContext';
-import CustomModal from '../../components/CustomModal';
 
 const sizes = ['S', 'M', 'L'];
 const sugarOptions = ['No', 'Less', 'Normal'];
@@ -18,7 +18,8 @@ const ProductDetails = () => {
     const { addToCart, toggleFavorite, isFavorite } = useCart();
     const insets = useSafeAreaInsets();
 
-    const product = coffeeData.find(item => item.id === id);
+    const normalizedId = Array.isArray(id) ? id[0] : id;
+    const product = coffeeData.find(item => item.id.toString() === normalizedId);
 
     const [selectedSize, setSelectedSize] = useState('M');
     const [selectedSugar, setSelectedSugar] = useState('Normal');
@@ -159,10 +160,9 @@ const ProductDetails = () => {
                         <Text style={styles.cartButtonText}>Add to Cart</Text>
                     </TouchableOpacity>
                 </BlurView>
-                </BlurView>
             </View>
 
-            <CustomModal 
+            <CustomModal
                 visible={modalVisible}
                 onClose={handleModalClose}
                 title="Success!"

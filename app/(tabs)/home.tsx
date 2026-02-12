@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { FlatList, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryTabs from '../../components/CategoryTabs';
 import CoffeeCard from '../../components/CoffeeCard';
@@ -48,8 +48,16 @@ const HomeScreen = () => {
                     keyExtractor={(item) => item.id}
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.listContainer}
+                    contentContainerStyle={[styles.listContainer, filteredCoffee.length === 0 && styles.emptyListContainer]}
                     decelerationRate="fast"
+                    ListEmptyComponent={
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>No coffees match your filters</Text>
+                            <TouchableOpacity onPress={() => { setActiveCategory('All'); setSearchQuery(''); }}>
+                                <Text style={styles.resetText}>Reset Filters</Text>
+                            </TouchableOpacity>
+                        </View>
+                    }
                 />
 
                 <View style={styles.sectionHeader}>
@@ -108,6 +116,26 @@ const styles = StyleSheet.create({
         gap: 16,
         paddingBottom: 10, // Shadow space
     },
+    emptyListContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingTop: 40,
+    },
+    emptyContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyText: {
+        fontSize: 16,
+        color: '#8E8E93',
+        marginBottom: 12,
+    },
+    resetText: {
+        fontSize: 16,
+        color: '#D17842',
+        fontWeight: '600',
+    },
     sectionHeader: {
         paddingHorizontal: 24,
         marginTop: 24,
@@ -121,7 +149,25 @@ const styles = StyleSheet.create({
     },
     bannerWrapper: {
         paddingHorizontal: 24,
+    },
+    emptyContainer: {
+        paddingHorizontal: 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 40,
+        width: '100%',
+    },
+    emptyText: {
+        fontSize: 16,
+        color: '#8E8E93',
+        marginBottom: 8,
+    },
+    resetText: {
+        fontSize: 14,
+        color: '#D17842',
+        fontWeight: '600',
     }
+
 });
 
 export default HomeScreen;

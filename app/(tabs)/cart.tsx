@@ -47,7 +47,7 @@ const CartScreen = () => {
                 <Text style={styles.itemDetails}>{item.size} · {item.sugar} · {item.ice}</Text>
 
                 <View style={styles.priceRow}>
-                    <Text style={styles.itemPrice}>₹ {item.price}</Text>
+                    <Text style={styles.itemPrice} numberOfLines={1}>₹ {item.price}</Text>
                     <View style={styles.quantityBadge}>
                         <Text style={styles.quantityText}>x{item.quantity}</Text>
                     </View>
@@ -68,7 +68,7 @@ const CartScreen = () => {
                             <Ionicons name="cart-outline" size={60} color="#AEAEB2" />
                         </View>
                         <Text style={styles.emptyTitle}>Your cart is empty</Text>
-                        <Text style={styles.emptySubtitle}>Looks like you haven't added anything yet.</Text>
+                        <Text style={styles.emptySubtitle}>Looks like you haven&apos;t added anything yet.</Text>
                         <TouchableOpacity onPress={() => router.push('/(tabs)/home')} style={styles.shopButton} activeOpacity={0.8}>
                             <Text style={styles.shopButtonText}>Start Shopping</Text>
                         </TouchableOpacity>
@@ -92,7 +92,7 @@ const CartScreen = () => {
                         <BlurView intensity={80} tint="light" style={styles.footerBlur}>
                             <View style={styles.totalRow}>
                                 <Text style={styles.totalLabel}>Total Amount</Text>
-                                <Text style={styles.totalPrice}>$ {cartTotal.toFixed(2)}</Text>
+                                <Text style={styles.totalPrice}>₹ {cartTotal.toFixed(2)}</Text>
                             </View>
                             <TouchableOpacity style={styles.checkoutButton} activeOpacity={0.8}>
                                 <Text style={styles.checkoutText}>Checkout</Text>

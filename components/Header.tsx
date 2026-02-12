@@ -21,7 +21,7 @@ const Header = () => {
                 />
                 <View style={styles.textContainer}>
                     <Text style={styles.greeting}>Good Morning</Text>
-                    <Text style={styles.name}>Jhon Anderson</Text>
+                    <Text style={styles.name}>John Anderson</Text>
                 </View>
             </View>
 

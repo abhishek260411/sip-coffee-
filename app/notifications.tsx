@@ -17,7 +17,7 @@ const NotificationsScreen = () => {
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.backButton} accessibilityLabel="Back" accessibilityRole="button">
                     <Ionicons name="arrow-back" size={24} color={Colors.text} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Notifications</Text>
@@ -37,8 +37,8 @@ const NotificationsScreen = () => {
                             />
                         </View>
                         <View style={styles.contentContainer}>
-                            <Text style={styles.title}>{item.title}</Text>
-                            <Text style={styles.message}>{item.message}</Text>
+                            <Text style={[styles.title, !item.read && styles.unreadTitle]}>{item.title}</Text>
+                            <Text style={[styles.message, !item.read && styles.unreadMessage]}>{item.message}</Text>
                             <Text style={styles.time}>{item.time}</Text>
                         </View>
                         {!item.read && <View style={styles.dot} />}
@@ -105,11 +105,18 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginBottom: 4,
     },
+    unreadTitle: {
+        color: '#000', // Darker text for white background
+        fontWeight: '800',
+    },
     message: {
         color: Colors.textSecondary,
         fontSize: 14,
         marginBottom: 4,
     },
+
+
+
     time: {
         color: Colors.textSecondary,
         fontSize: 12,
@@ -121,6 +128,15 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primary,
         marginLeft: 10,
     },
+    unreadTitle: {
+        color: '#000',
+        fontWeight: '800',
+    },
+    unreadMessage: {
+        color: '#333',
+        fontWeight: '600',
+    },
+
 });
 
 export default NotificationsScreen;

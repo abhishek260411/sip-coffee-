@@ -1,23 +1,25 @@
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { ImageBackground, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const WelcomeScreen = () => {
     const router = useRouter();
+    const [imageError, setImageError] = useState(false);
 
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" />
             <ImageBackground
-                source={{ uri: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=1500&q=80' }} // High res
+                source={imageError ? require('../assets/images/welcome-fallback.jpg') : { uri: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=1500&q=80' }} // High res
                 style={styles.background}
                 resizeMode="cover"
+                onError={() => setImageError(true)}
             >
                 <View style={styles.contentContainer}>
                     <View style={styles.textWrapper}>
                         <Text style={styles.title}>Fall in Love with{"\n"}Coffee in Style</Text>
-                        <Text style={styles.subtitle}>Welcome to our cozy coffee corner, where every cup is a delightful for you.</Text>
+                        <Text style={styles.subtitle}>Welcome to our cozy coffee corner, where every cup is a delight for you.</Text>
                     </View>
 
                     <TouchableOpacity

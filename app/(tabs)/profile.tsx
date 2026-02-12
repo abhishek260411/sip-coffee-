@@ -16,11 +16,11 @@ const ProfileScreen = () => {
                             source={{ uri: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' }}
                             style={styles.avatar}
                         />
-                        <TouchableOpacity style={styles.editAvatarButton}>
+                        <TouchableOpacity style={styles.editAvatarButton} onPress={() => console.log('Edit Avatar')}>
                             <Ionicons name="camera" size={16} color="white" />
                         </TouchableOpacity>
                     </View>
-                    <Text style={styles.name}>Jhon Anderson</Text>
+                    <Text style={styles.name}>John Anderson</Text>
                     <Text style={styles.email}>jhon.anderson@example.com</Text>
                 </View>
 
@@ -29,7 +29,7 @@ const ProfileScreen = () => {
                 </View>
 
                 <View style={styles.menuGroup}>
-                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7} onPress={() => console.log('Edit Profile')}>
                         <View style={[styles.iconContainer, { backgroundColor: '#007AFF' }]}>
                             <Ionicons name="person" size={18} color="white" />
                         </View>
@@ -39,7 +39,7 @@ const ProfileScreen = () => {
 
                     <View style={styles.separator} />
 
-                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7} onPress={() => console.log('Address')}>
                         <View style={[styles.iconContainer, { backgroundColor: '#34C759' }]}>
                             <Ionicons name="location" size={18} color="white" />
                         </View>
@@ -49,7 +49,7 @@ const ProfileScreen = () => {
 
                     <View style={styles.separator} />
 
-                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7} onPress={() => console.log('Payment Method')}>
                         <View style={[styles.iconContainer, { backgroundColor: '#FF9500' }]}>
                             <Ionicons name="card" size={18} color="white" />
                         </View>
@@ -63,7 +63,7 @@ const ProfileScreen = () => {
                 </View>
 
                 <View style={styles.menuGroup}>
-                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7} onPress={() => console.log('Settings')}>
                         <View style={[styles.iconContainer, { backgroundColor: '#8E8E93' }]}>
                             <Ionicons name="settings" size={18} color="white" />
                         </View>
@@ -73,7 +73,7 @@ const ProfileScreen = () => {
 
                     <View style={styles.separator} />
 
-                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.menuItem} activeOpacity={0.7} onPress={() => console.log('Help')}>
                         <View style={[styles.iconContainer, { backgroundColor: '#5856D6' }]}>
                             <Ionicons name="help-circle" size={18} color="white" />
                         </View>
@@ -82,7 +82,7 @@ const ProfileScreen = () => {
                     </TouchableOpacity>
                 </View>
 
-                <TouchableOpacity style={styles.logoutButton} activeOpacity={0.7}>
+                <TouchableOpacity style={styles.logoutButton} activeOpacity={0.7} onPress={() => console.log('Logout')}>
                     <Text style={styles.logoutText}>Log Out</Text>
                 </TouchableOpacity>
 

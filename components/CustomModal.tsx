@@ -37,7 +37,11 @@ const CustomModal = ({
                 <View style={styles.overlay}>
                     <TouchableWithoutFeedback>
                         <BlurView intensity={40} tint="light" style={styles.modalContainer}>
-                            <View style={[styles.iconContainer, type === 'error' && styles.errorIcon]}>
+                            <View style={[
+                                styles.iconContainer,
+                                type === 'error' && styles.errorIcon,
+                                type === 'info' && styles.infoIcon
+                            ]}>
                                 <Ionicons
                                     name={type === 'success' ? "checkmark-circle" : type === 'error' ? "alert-circle" : "information-circle"}
                                     size={48}
@@ -105,6 +109,10 @@ const styles = StyleSheet.create({
     errorIcon: {
         backgroundColor: 'rgba(255, 59, 48, 0.1)',
     },
+    infoIcon: {
+        backgroundColor: 'rgba(0,122,255,0.1)',
+    },
+
     title: {
         fontSize: 20,
         fontWeight: '700',

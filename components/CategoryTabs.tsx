@@ -57,7 +57,6 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 24,
-        borderCurve: 'continuous', // iOS style
     },
     inactiveTab: {
         backgroundColor: '#F2F2F7', // iOS system gray 6

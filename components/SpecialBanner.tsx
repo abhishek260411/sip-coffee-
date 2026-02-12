@@ -4,14 +4,17 @@ import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
 const SpecialBanner = () => {
     return (
-        <View style={styles.container}>
+        <View style={styles.container} accessible={true} accessibilityLabel="Promotional banner: Buy one get one free" accessibilityRole="image">
             <ImageBackground
                 source={{ uri: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80' }}
                 style={styles.backgroundImage}
                 imageStyle={styles.imageStyle}
+                accessible={true}
+                accessibilityLabel="Promotional banner: Buy one get one free"
+                accessibilityRole="image"
             >
                 <BlurView intensity={20} tint="dark" style={styles.blurContainer}>
-                    <View style={styles.badge}>
+                    <View style={styles.badge} accessibilityLabel="Promo badge" accessibilityHint="Indicates this is a promotional offer">
                         <Text style={styles.badgeText}>Promo</Text>
                     </View>
                     <Text style={styles.title}>Buy one get{'\n'}one FREE</Text>

@@ -50,7 +50,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
       if (existingItemIndex > -1) {
         const newCart = [...prevCart];
-        newCart[existingItemIndex].quantity += item.quantity;
+        const existingItem = newCart[existingItemIndex];
+        newCart[existingItemIndex] = {
+          ...existingItem,
+          quantity: existingItem.quantity + item.quantity
+        };
         return newCart;
       } else {
         return [...prevCart, item];
