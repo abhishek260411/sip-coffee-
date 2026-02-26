@@ -2,14 +2,16 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../constants/Colors';
 
-const categories = ['All', 'Hot Coffee', 'Cold Coffee', 'Milk Coffee', 'Espresso'];
-
 interface CategoryTabsProps {
     activeCategory: string;
     setActiveCategory: (category: string) => void;
 }
 
+const CATEGORIES = ['Hot Coffee', 'Cold Coffee', 'Signature', 'Snacks', 'Desserts'];
+
 const CategoryTabs = ({ activeCategory, setActiveCategory }: CategoryTabsProps) => {
+    const categories = CATEGORIES;
+
     return (
         <View style={styles.container}>
             <ScrollView
@@ -47,10 +49,10 @@ const CategoryTabs = ({ activeCategory, setActiveCategory }: CategoryTabsProps) 
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 24, // Increased spacing from top elements
+        marginBottom: 24,
     },
     scrollContainer: {
-        paddingHorizontal: 24, // Match screen padding
+        paddingHorizontal: 24,
         gap: 12,
     },
     tab: {
@@ -59,11 +61,11 @@ const styles = StyleSheet.create({
         borderRadius: 24,
     },
     inactiveTab: {
-        backgroundColor: '#F2F2F7', // iOS system gray 6
+        backgroundColor: '#F2F2F7',
     },
     activeTab: {
-        backgroundColor: '#1A1A1A', // Premium Black
-        transform: [{ scale: 1.02 }], // Subtle pop
+        backgroundColor: '#1A1A1A',
+        transform: [{ scale: 1.02 }],
     },
     tabText: {
         fontSize: 14,
@@ -71,7 +73,7 @@ const styles = StyleSheet.create({
         letterSpacing: -0.2,
     },
     inactiveTabText: {
-        color: '#8E8E93', // iOS system gray
+        color: '#8E8E93',
     },
     activeTabText: {
         color: Colors.white,

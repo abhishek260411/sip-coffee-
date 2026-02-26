@@ -1,24 +1,56 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { FlatList, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+    ActivityIndicator,
+    FlatList,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CoffeeCard from '../../components/CoffeeCard';
-import { coffeeData } from '../../constants/coffeeData';
 import { useCart } from '../../context/CartContext';
+import { useProducts } from '../../context/ProductsContext';
 
 const FavoritesScreen = () => {
     const { favorites } = useCart();
     const router = useRouter();
+    const { products, isLoading, error } = useProducts();
 
-    const favoriteCoffees = coffeeData.filter(item => favorites.includes(item.id));
+    const safeProducts = products ?? [];
+    const safeFavorites = favorites ?? [];
+
+    const favoriteCoffees = safeProducts.filter(item => safeFavorites.includes(item.id));
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container} edges={['top']}>
+                <StatusBar barStyle="dark-content" />
+                <View style={[styles.emptyContainer, { marginTop: 0 }]}>
+                    <Ionicons name="alert-circle-outline" size={80} color="#FF3B30" />
+                    <Text style={styles.emptyTitle}>Error loading products</Text>
+                    <Text style={styles.emptySubtitle}>
+                        {error instanceof Error ? error.message : String(error)}
+                    </Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
             <StatusBar barStyle="dark-content" />
             <Text style={styles.headerTitle}>Favorites</Text>
 
-            {favoriteCoffees.length === 0 ? (
+            {isLoading ? (
+                <View style={styles.emptyContainer}>
+                    <ActivityIndicator size="large" color="#D17842" />
+                    <Text style={[styles.emptySubtitle, { marginTop: 12 }]}>Loading favorites...</Text>
+                </View>
+            ) : favoriteCoffees.length === 0 ? (
                 <View style={styles.emptyContainer}>
                     <View style={styles.iconCircle}>
                         <Ionicons name="heart-dislike-outline" size={60} color="#AEAEB2" />
@@ -37,7 +69,7 @@ const FavoritesScreen = () => {
                             <CoffeeCard item={item} />
                         </View>
                     )}
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={(item) => item.id.toString()}
                     numColumns={2}
                     contentContainerStyle={styles.listContainer}
                     columnWrapperStyle={styles.columnWrapper}

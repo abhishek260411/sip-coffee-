@@ -26,7 +26,7 @@ const SpecialBanner = () => {
 
 const styles = StyleSheet.create({
     container: {
-        height: 180, // Slightly taller for impact
+        height: 140, // Reduced height to fit more content
         borderRadius: 24,
         overflow: 'hidden',
         marginBottom: 24,

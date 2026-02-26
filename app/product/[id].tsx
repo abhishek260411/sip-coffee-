@@ -5,8 +5,15 @@ import React, { useState } from 'react';
 import { Image, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomModal from '../../components/CustomModal';
-import { coffeeData } from '../../constants/coffeeData';
 import { useCart } from '../../context/CartContext';
+import { useProducts } from '../../context/ProductsContext';
+
+const INR_CURRENCY_FORMATTER = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+});
 
 const sizes = ['S', 'M', 'L'];
 const sugarOptions = ['No', 'Less', 'Normal'];
@@ -16,22 +23,31 @@ const ProductDetails = () => {
     const { id } = useLocalSearchParams();
     const router = useRouter();
     const { addToCart, toggleFavorite, isFavorite } = useCart();
+    const { products, isLoading } = useProducts();
     const insets = useSafeAreaInsets();
 
     const normalizedId = Array.isArray(id) ? id[0] : id;
-    const product = coffeeData.find(item => item.id.toString() === normalizedId);
+    const product = products.find(item => item.id.toString() === normalizedId);
 
     const [selectedSize, setSelectedSize] = useState('M');
     const [selectedSugar, setSelectedSugar] = useState('Normal');
     const [selectedIce, setSelectedIce] = useState('Normal');
 
     const [modalVisible, setModalVisible] = useState(false);
+    const [isAdding, setIsAdding] = useState(false);
+
+    if (isLoading) {
+        return <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}><Text>Loading...</Text></View>;
+    }
 
     if (!product) {
-        return <View style={styles.container}><Text>Product not found</Text></View>;
+        return <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}><Text>Product not found</Text></View>;
     }
 
     const handleAddToCart = () => {
+        if (isAdding) return;
+        setIsAdding(true);
+
         addToCart({
             id: product.id,
             name: product.name,
@@ -43,8 +59,7 @@ const ProductDetails = () => {
             quantity: 1,
         });
         setModalVisible(true);
-        // Alert.alert('Success', 'Added to cart!');
-        // router.back(); // Moved to modal close
+        setIsAdding(false);
     };
 
     const handleModalClose = () => {
@@ -112,6 +127,10 @@ const ProductDetails = () => {
                                 style={[styles.optionButton, selectedSize === size && styles.selectedOption]}
                                 onPress={() => setSelectedSize(size)}
                                 activeOpacity={0.7}
+                                accessible={true}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Size ${size}`}
+                                accessibilityState={{ selected: selectedSize === size }}
                             >
                                 <Text style={[styles.optionText, selectedSize === size && styles.selectedOptionText]}>{size}</Text>
                             </TouchableOpacity>
@@ -126,6 +145,10 @@ const ProductDetails = () => {
                                 style={[styles.optionButton, selectedSugar === option && styles.selectedOption]}
                                 onPress={() => setSelectedSugar(option)}
                                 activeOpacity={0.7}
+                                accessible={true}
+                                accessibilityRole="button"
+                                accessibilityLabel={`${option} sugar`}
+                                accessibilityState={{ selected: selectedSugar === option }}
                             >
                                 <Text style={[styles.optionText, selectedSugar === option && styles.selectedOptionText]}>{option}</Text>
                             </TouchableOpacity>
@@ -140,6 +163,10 @@ const ProductDetails = () => {
                                 style={[styles.optionButton, selectedIce === option && styles.selectedOption]}
                                 onPress={() => setSelectedIce(option)}
                                 activeOpacity={0.7}
+                                accessible={true}
+                                accessibilityRole="button"
+                                accessibilityLabel={`${option} ice`}
+                                accessibilityState={{ selected: selectedIce === option }}
                             >
                                 <Text style={[styles.optionText, selectedIce === option && styles.selectedOptionText]}>{option}</Text>
                             </TouchableOpacity>
@@ -152,12 +179,21 @@ const ProductDetails = () => {
                     <View style={styles.priceContainer}>
                         <Text style={styles.priceLabel}>Price</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-                            <Text style={styles.currency}>₹</Text>
-                            <Text style={styles.priceValue}>{product.price}</Text>
+                            <Text style={styles.priceValue}>{INR_CURRENCY_FORMATTER.format(product.price)}</Text>
                         </View>
                     </View>
-                    <TouchableOpacity style={styles.cartButton} onPress={handleAddToCart} activeOpacity={0.8}>
-                        <Text style={styles.cartButtonText}>Add to Cart</Text>
+                    <TouchableOpacity
+                        style={[styles.cartButton, isAdding && { opacity: 0.7 }]}
+                        onPress={handleAddToCart}
+                        activeOpacity={0.8}
+                        disabled={isAdding}
+                        accessible={true}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Add ${product.name} to cart`}
+                    >
+                        <Text style={styles.cartButtonText}>
+                            {isAdding ? 'Adding...' : 'Add to Cart'}
+                        </Text>
                     </TouchableOpacity>
                 </BlurView>
             </View>

@@ -14,6 +14,7 @@ if (
 const TAB_ICONS: Record<string, any> = {
   home: 'home',
   cart: 'bag',
+  orders: 'receipt',
   favorites: 'heart',
   profile: 'person',
 };
@@ -60,7 +61,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
               <View style={[styles.iconContainer, isFocused ? styles.iconContainerFocused : styles.iconContainerInactive]}>
                 <Ionicons
                   name={iconName}
-                  size={24}
+                  size={22}
                   color={isFocused ? Colors.white : Colors.gray}
                 />
               </View>
@@ -87,6 +88,7 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
       <Tabs.Screen name="cart" options={{ title: 'Cart' }} />
+      <Tabs.Screen name="orders" options={{ title: 'Orders' }} />
       <Tabs.Screen name="favorites" options={{ title: 'Favorites' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
@@ -99,10 +101,10 @@ const styles = StyleSheet.create({
     bottom: 20,
     left: 20,
     right: 20,
-    height: 70, // Increased height for better pill spacing
+    height: 70,
     borderRadius: 35,
     overflow: 'hidden',
-    backgroundColor: '#1E1E1E', // Fallback for BlurView
+    backgroundColor: '#1E1E1E',
     elevation: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 10 },
@@ -113,45 +115,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     height: '100%',
   },
   tabItem: {
-    height: 50,
-    borderRadius: 25,
+    height: 48,
+    borderRadius: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   tabItemInactive: {
-    width: 50, // Circle when inactive
-    backgroundColor: 'transparent', // Or '#2C2C2C'
+    width: 48,
+    backgroundColor: 'transparent',
   },
   tabItemFocused: {
     flex: 1,
-    paddingRight: 15,
-    marginLeft: 5,
-    marginRight: 5,
+    paddingRight: 14,
+    marginLeft: 4,
+    marginRight: 4,
     backgroundColor: Colors.primary,
   },
   iconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconContainerInactive: {
-    backgroundColor: 'transparent', // '#333'
+    backgroundColor: 'transparent',
   },
   iconContainerFocused: {
     backgroundColor: 'transparent',
   },
   tabLabel: {
     color: Colors.white,
-    marginLeft: 5, // Reduced margin since pill is tight
+    marginLeft: 4,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 13,
   },
 });

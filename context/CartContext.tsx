@@ -25,9 +25,10 @@ interface CartContextType {
   cart: CartItem[];
   favorites: string[];
   addToCart: (item: CartItem) => void;
-  removeFromCart: (itemId: string, size?: string, sugar?: string, ice?: string) => void;
+  removeFromCart: (itemId: string, size: string, sugar: string, ice: string) => void;
   toggleFavorite: (itemId: string) => void;
   isFavorite: (itemId: string) => boolean;
+  clearCart: () => void;
   cartTotal: number;
   cartCount: number;
 }
@@ -62,12 +63,24 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const removeFromCart = (itemId: string, size?: string, sugar?: string, ice?: string) => {
-    setCart((prevCart) =>
-      prevCart.filter(
-        (item) => !(item.id === itemId && (!size || item.size === size) && (!sugar || item.sugar === sugar) && (!ice || item.ice === ice))
-      )
-    );
+  const removeFromCart = (itemId: string, size: string, sugar: string, ice: string) => {
+    setCart((prevCart) => {
+      const idx = prevCart.findIndex(
+        (item) =>
+          item.id === itemId &&
+          item.size === size &&
+          item.sugar === sugar &&
+          item.ice === ice
+      );
+      if (idx === -1) return prevCart;
+      const newCart = [...prevCart];
+      if (newCart[idx].quantity > 1) {
+        newCart[idx] = { ...newCart[idx], quantity: newCart[idx].quantity - 1 };
+      } else {
+        newCart.splice(idx, 1);
+      }
+      return newCart;
+    });
   };
 
   const toggleFavorite = (itemId: string) => {
@@ -78,7 +91,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const isFavorite = (itemId: string) => favorites.includes(itemId);
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const clearCart = () => setCart([]);
+
+  const cartTotal = Math.round(cart.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100;
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -90,6 +105,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         removeFromCart,
         toggleFavorite,
         isFavorite,
+        clearCart,
         cartTotal,
         cartCount,
       }}

@@ -105,10 +105,7 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginBottom: 4,
     },
-    unreadTitle: {
-        color: '#000', // Darker text for white background
-        fontWeight: '800',
-    },
+
     message: {
         color: Colors.textSecondary,
         fontSize: 14,

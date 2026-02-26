@@ -1,18 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { FlatList, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryTabs from '../../components/CategoryTabs';
 import CoffeeCard from '../../components/CoffeeCard';
 import Header from '../../components/Header';
 import SpecialBanner from '../../components/SpecialBanner';
-import { coffeeData } from '../../constants/coffeeData';
+import { useProducts } from '../../context/ProductsContext';
 
 const HomeScreen = () => {
-    const [activeCategory, setActiveCategory] = useState('All');
+    const router = useRouter();
+    const { products, isLoading } = useProducts();
+    const [activeCategory, setActiveCategory] = useState('Hot Coffee');
     const [searchQuery, setSearchQuery] = useState('');
 
-    const filteredCoffee = coffeeData.filter(item => {
+    const filteredCoffee = products.filter(item => {
         const matchesCategory = activeCategory === 'All' || item.type === activeCategory;
         const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCategory && matchesSearch;
@@ -22,46 +25,62 @@ const HomeScreen = () => {
         <SafeAreaView style={styles.container} edges={['top']}>
             <StatusBar barStyle="dark-content" />
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-                <Header />
-
-                <View style={styles.titleContainer}>
-                    <Text style={styles.title}>Find the best{'\n'}coffee for you</Text>
+                <View style={styles.topSection}>
+                    <Header />
+                    <View style={styles.titleContainer}>
+                        <Text style={styles.title}>Coffee For You</Text>
+                    </View>
                 </View>
 
                 <View style={styles.searchContainer}>
-                    <Ionicons name="search" size={20} color="#8E8E93" style={styles.searchIcon} />
-                    <TextInput
-                        placeholder="Search coffee..."
-                        placeholderTextColor="#AEAEB2"
-                        style={styles.searchInput}
-                        value={searchQuery}
-                        onChangeText={setSearchQuery}
-                        clearButtonMode="while-editing"
-                    />
+                    <View style={styles.searchBar}>
+                        <Ionicons name="search" size={20} color="#8E8E93" />
+                        <TextInput
+                            style={styles.searchInput}
+                            placeholder="Search for coffee..."
+                            placeholderTextColor="#C7C7CC"
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                            onSubmitEditing={() => searchQuery.length > 0 && router.push({ pathname: '/menu', params: { search: searchQuery } } as any)}
+                        />
+                    </View>
+                    <TouchableOpacity style={styles.filterButton} accessibilityLabel="Filter items" accessibilityRole="button">
+                        <Ionicons name="options-outline" size={20} color="#FFFFFF" />
+                    </TouchableOpacity>
                 </View>
 
                 <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
 
-                <FlatList
-                    data={filteredCoffee}
-                    renderItem={({ item }) => <CoffeeCard item={item} />}
-                    keyExtractor={(item) => item.id}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={[styles.listContainer, filteredCoffee.length === 0 && styles.emptyListContainer]}
-                    decelerationRate="fast"
-                    ListEmptyComponent={
-                        <View style={styles.emptyContainer}>
-                            <Text style={styles.emptyText}>No coffees match your filters</Text>
-                            <TouchableOpacity onPress={() => { setActiveCategory('All'); setSearchQuery(''); }}>
-                                <Text style={styles.resetText}>Reset Filters</Text>
-                            </TouchableOpacity>
-                        </View>
-                    }
-                />
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Featured Items</Text>
+                    <TouchableOpacity onPress={() => router.push('/menu')} accessibilityLabel="See all featured items" accessibilityRole="button">
+                        <Text style={styles.seeAll}>See All</Text>
+                    </TouchableOpacity>
+                </View>
+
+                {isLoading ? (
+                    <View style={styles.emptyContainer}>
+                        <ActivityIndicator size="large" color="#D17842" />
+                    </View>
+                ) : (
+                    <FlatList
+                        data={filteredCoffee}
+                        renderItem={({ item }) => <CoffeeCard item={item} />}
+                        keyExtractor={(item) => item.id}
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.listContainer}
+                        decelerationRate="fast"
+                        ListEmptyComponent={
+                            <View style={styles.emptyContainer}>
+                                <Text style={styles.emptyText}>No matching items</Text>
+                            </View>
+                        }
+                    />
+                )}
 
                 <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>Special for you</Text>
+                    <Text style={styles.sectionTitle}>Daily Promotions</Text>
                 </View>
                 <View style={styles.bannerWrapper}>
                     <SpecialBanner />
@@ -75,99 +94,93 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF', // Clean white background
+        backgroundColor: '#FFFFFF',
     },
     scrollContent: {
-        paddingBottom: 100, // Space for tab bar
+        paddingBottom: 110,
+    },
+    topSection: {
+        marginBottom: 8,
     },
     titleContainer: {
         paddingHorizontal: 24,
-        marginTop: 10,
-        marginBottom: 20,
+        marginTop: 4,
     },
     title: {
-        fontSize: 30, // Large iOS title
-        color: '#000000',
+        fontSize: 28,
+        color: '#1C1C1E',
         fontWeight: '700',
-        lineHeight: 38,
-        letterSpacing: -0.5,
+        letterSpacing: -0.8,
     },
     searchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F2F2F7', // iOS Search Bar Gray
-        marginHorizontal: 24,
-        marginBottom: 24,
-        borderRadius: 12, // Compact radius
-        paddingHorizontal: 12,
-        height: 44, // Standard iOS Button height
+        paddingHorizontal: 24,
+        marginVertical: 16,
+        gap: 12,
     },
-    searchIcon: {
-        marginRight: 8,
+    searchBar: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F2F2F7',
+        borderRadius: 14,
+        paddingHorizontal: 12,
+        height: 44,
+        gap: 8,
+    },
+    filterButton: {
+        width: 44,
+        height: 44,
+        backgroundColor: '#1C1C1E',
+        borderRadius: 14,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     searchInput: {
         flex: 1,
-        color: '#000000',
-        fontSize: 17,
-        fontWeight: '400',
+        fontSize: 15,
+        color: '#1C1C1E',
     },
     listContainer: {
         paddingHorizontal: 24,
-        gap: 16,
-        paddingBottom: 10, // Shadow space
-    },
-    emptyListContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingTop: 40,
-    },
-    emptyContainer: {
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    emptyText: {
-        fontSize: 16,
-        color: '#8E8E93',
-        marginBottom: 12,
-    },
-    resetText: {
-        fontSize: 16,
-        color: '#D17842',
-        fontWeight: '600',
+        gap: 12,
+        paddingBottom: 8,
     },
     sectionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-end',
         paddingHorizontal: 24,
-        marginTop: 24,
-        marginBottom: 16,
+        marginTop: 16,
+        marginBottom: 10,
     },
     sectionTitle: {
         color: '#1C1C1E',
-        fontSize: 20,
-        fontWeight: '700',
-        letterSpacing: -0.4,
+        fontSize: 13,
+        fontWeight: '600',
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        opacity: 0.6,
+    },
+    seeAll: {
+        fontSize: 14,
+        color: '#D17842',
+        fontWeight: '600',
     },
     bannerWrapper: {
         paddingHorizontal: 24,
     },
     emptyContainer: {
-        paddingHorizontal: 24,
+        width: 300,
+        height: 180,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 40,
-        width: '100%',
     },
     emptyText: {
-        fontSize: 16,
+        fontSize: 15,
         color: '#8E8E93',
-        marginBottom: 8,
     },
-    resetText: {
-        fontSize: 14,
-        color: '#D17842',
-        fontWeight: '600',
-    }
-
 });
 
 export default HomeScreen;

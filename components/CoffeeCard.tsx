@@ -1,32 +1,60 @@
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import { Link } from 'expo-router';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors } from '../constants/Colors';
-import { Coffee } from '../context/CartContext';
+import { Coffee, useCart } from '../context/CartContext';
+
+const INR_CURRENCY_FORMATTER = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+});
 
 interface CoffeeCardProps {
     item: Coffee;
 }
 
-const CoffeeCard = ({ item }: CoffeeCardProps) => {
-    const { width } = useWindowDimensions();
-    const cardWidth = (width - 48) / 2;
+const CoffeeCard = ({ item }: { item: Coffee }) => {
+    const { addToCart } = useCart();
 
+    const handleAddToCart = () => {
+        addToCart({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            image: item.image,
+            size: 'M', // default size
+            sugar: 'Normal', // default sugar
+            ice: 'Normal', // default ice
+            quantity: 1,
+        });
+    };
+
+    const formattedPrice = INR_CURRENCY_FORMATTER.format(item.price);
 
     return (
         <Link href={`/product/${item.id}`} asChild>
-            <TouchableOpacity activeOpacity={0.7} style={[styles.cardContainer, { width: cardWidth }]}>
+            <Pressable
+                style={({ pressed }) => [
+                    styles.cardContainer,
+                    { opacity: pressed ? 0.9 : 1 }
+                ]}
+                accessible={true}
+                accessibilityRole="link"
+                accessibilityLabel={`${item.name}, ${item.type}, price ${formattedPrice}`}
+                accessibilityHint="Double tap to view product details"
+            >
                 <View style={styles.imageContainer}>
                     <Image source={item.image} style={styles.image} resizeMode="cover" />
 
                     {/* Glassmorphism Rating Badge */}
                     <View style={styles.ratingWrapper}>
-                        <BlurView intensity={30} tint="dark" style={styles.ratingBlur}>
-                            <Ionicons name="star" size={10} color="#FFD700" />
+                        <View style={styles.ratingBlur}>
+                            <Ionicons name="star" size={8} color="#FFD700" />
                             <Text style={styles.ratingText}>{item.rating}</Text>
-                        </BlurView>
+                        </View>
                     </View>
                 </View>
 
@@ -38,42 +66,51 @@ const CoffeeCard = ({ item }: CoffeeCardProps) => {
 
                     <View style={styles.footer}>
                         <View style={styles.priceContainer}>
-                            <Text style={styles.currency}>₹</Text>
-                            <Text style={styles.price}>{item.price}</Text>
+                            <Text style={styles.price}>{formattedPrice}</Text>
                         </View>
-
-                        <TouchableOpacity style={styles.addButton} onPress={() => console.log('Add to cart:', item.name)}>
-                            <Ionicons name="add" size={20} color={Colors.white} />
-                        </TouchableOpacity>
+                        <Pressable
+                            style={({ pressed }) => [
+                                styles.addButton,
+                                { opacity: pressed ? 0.8 : 1 }
+                            ]}
+                            onPress={handleAddToCart}
+                            accessible={true}
+                            accessibilityRole="button"
+                            accessibilityLabel="Add to cart"
+                            accessibilityHint={`Adds ${item.name} to your cart`}
+                        >
+                            <Ionicons name="add" size={16} color={Colors.white} />
+                        </Pressable>
                     </View>
                 </View>
-            </TouchableOpacity>
+            </Pressable>
         </Link>
     );
 };
 
 const styles = StyleSheet.create({
     cardContainer: {
+        width: 156, // Fixed standard size
         backgroundColor: Colors.white,
-        borderRadius: 24,
-        padding: 8,
+        borderRadius: 20,
+        padding: 6,
         shadowColor: "#000",
         shadowOffset: {
             width: 0,
             height: 4,
         },
-        shadowOpacity: 0.08,
-        shadowRadius: 10,
-        elevation: 4,
-        marginBottom: 16,
+        shadowOpacity: 0.06,
+        shadowRadius: 8,
+        elevation: 3,
+        marginBottom: 8,
     },
     imageContainer: {
         width: '100%',
-        aspectRatio: 1,
-        borderRadius: 20,
+        height: 140, // Fixed height to prevent vertical stretching
+        borderRadius: 16,
         overflow: 'hidden',
         position: 'relative',
-        marginBottom: 10,
+        marginBottom: 6,
     },
     image: {
         width: '100%',
@@ -129,18 +166,13 @@ const styles = StyleSheet.create({
         alignItems: 'baseline',
         gap: 2,
     },
-    currency: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.primary,
-    },
     price: {
-        fontSize: 17,
+        fontSize: 16,
         fontWeight: '700',
-        color: '#1A1A1A',
+        color: '#1C1C1E',
     },
     addButton: {
-        backgroundColor: '#1A1A1A', // Premium black button
+        backgroundColor: '#1A1A1A',
         width: 36,
         height: 36,
         borderRadius: 18,
@@ -150,6 +182,7 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
         shadowRadius: 4,
+        elevation: 4,
     },
 });
 

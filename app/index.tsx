@@ -1,17 +1,36 @@
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { ImageBackground, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, ImageBackground, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAuth } from '../context/AuthContext';
 
 const WelcomeScreen = () => {
     const router = useRouter();
+    const { user, isLoading } = useAuth();
     const [imageError, setImageError] = useState(false);
+
+    useEffect(() => {
+        if (!isLoading && user) {
+            router.replace('/(tabs)/home');
+        }
+    }, [user, isLoading]);
+
+    if (isLoading) {
+        return (
+            <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+                <ActivityIndicator size="large" color="#D17842" />
+            </View>
+        );
+    }
 
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" />
             <ImageBackground
-                source={imageError ? require('../assets/images/welcome-fallback.jpg') : { uri: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=1500&q=80' }} // High res
+                source={imageError
+                    ? { uri: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?fit=crop&w=1500&q=80' }
+                    : { uri: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=1500&q=80' }
+                }
                 style={styles.background}
                 resizeMode="cover"
                 onError={() => setImageError(true)}
@@ -22,18 +41,18 @@ const WelcomeScreen = () => {
                         <Text style={styles.subtitle}>Welcome to our cozy coffee corner, where every cup is a delight for you.</Text>
                     </View>
 
+
                     <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={() => router.replace('/(tabs)/home')}
                         style={styles.buttonWrapper}
+                        onPress={() => router.replace('/auth/login')}
                     >
                         <BlurView intensity={20} tint="light" style={styles.buttonBlur}>
                             <Text style={styles.buttonText}>Get Started</Text>
                         </BlurView>
                     </TouchableOpacity>
                 </View>
-            </ImageBackground>
-        </View>
+            </ImageBackground >
+        </View >
     );
 };
 

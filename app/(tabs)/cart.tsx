@@ -8,6 +8,13 @@ import CustomModal from '../../components/CustomModal';
 import { Colors } from '../../constants/Colors';
 import { CartItem, useCart } from '../../context/CartContext';
 
+const INR_CURRENCY_FORMATTER = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+});
+
 const CartScreen = () => {
     const { cart, removeFromCart, cartTotal } = useCart();
     const router = useRouter();
@@ -47,7 +54,9 @@ const CartScreen = () => {
                 <Text style={styles.itemDetails}>{item.size} · {item.sugar} · {item.ice}</Text>
 
                 <View style={styles.priceRow}>
-                    <Text style={styles.itemPrice} numberOfLines={1}>₹ {item.price}</Text>
+                    <Text style={styles.itemPrice} numberOfLines={1}>
+                        {INR_CURRENCY_FORMATTER.format(item.price)}
+                    </Text>
                     <View style={styles.quantityBadge}>
                         <Text style={styles.quantityText}>x{item.quantity}</Text>
                     </View>
@@ -61,7 +70,7 @@ const CartScreen = () => {
             <StatusBar barStyle="dark-content" />
 
             {cart.length === 0 ? (
-                <View style={styles.emptyContainer}>
+                <View style={{ flex: 1 }}>
                     <Text style={styles.headerTitle}>My Cart</Text>
                     <View style={styles.centerContent}>
                         <View style={styles.iconCircle}>
@@ -92,9 +101,15 @@ const CartScreen = () => {
                         <BlurView intensity={80} tint="light" style={styles.footerBlur}>
                             <View style={styles.totalRow}>
                                 <Text style={styles.totalLabel}>Total Amount</Text>
-                                <Text style={styles.totalPrice}>₹ {cartTotal.toFixed(2)}</Text>
+                                <Text style={styles.totalPrice}>
+                                    {INR_CURRENCY_FORMATTER.format(cartTotal)}
+                                </Text>
                             </View>
-                            <TouchableOpacity style={styles.checkoutButton} activeOpacity={0.8}>
+                            <TouchableOpacity
+                                style={styles.checkoutButton}
+                                activeOpacity={0.8}
+                                onPress={() => router.push('/checkout/coupon' as any)}
+                            >
                                 <Text style={styles.checkoutText}>Checkout</Text>
                             </TouchableOpacity>
                         </BlurView>
